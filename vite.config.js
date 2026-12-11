@@ -12,6 +12,9 @@ const gdApiProxy = () => {
 
     try {
       const result = await requestGdApi(req.url)
+      if (result.status >= 400) {
+        console.log('[gdapi]', decodeURIComponent(req.url), '=>', result.status, result.text.slice(0, 200))
+      }
       res.statusCode = result.status
       res.setHeader('Content-Type', result.contentType)
       res.setHeader('Cache-Control', 'no-store')
