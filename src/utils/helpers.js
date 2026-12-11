@@ -57,6 +57,13 @@ export const formatArtist = (artist) => {
 // 默认封面
 export const DEFAULT_COVER = 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjIwIiBoZWlnaHQ9IjIyMCIgdmlld0JveD0iMCAwIDIyMCAyMjAiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxyZWN0IHdpZHRoPSIyMjAiIGhlaWdodD0iMjIwIiBmaWxsPSJyZ2JhKDI1NSwyNTUsMjU1LDAuMSkiIHJ4PSIyMCIvPgo8cGF0aCBkPSJNMTEwIDcwTDE0MCAx MTBIMTIwVjE1MEg5MFYxMTBINzBMMTEwIDcwWiIgZmlsbD0icmdiYSgyNTUsMjU1LDI1NSwwLjMpIi8+Cjwvc3ZnPgo=';
 
+// 根据音频地址/音质判断文件扩展名
+export const getAudioExtension = (url, br) => {
+  const match = String(url || '').match(/\.(flac|m4a|mp3|wav|ogg|aac)(?:[?#]|$)/i);
+  if (match) return match[1].toLowerCase();
+  return Number(br) >= 740 ? 'flac' : 'mp3';
+};
+
 // 下载文件
 export const downloadFile = (url, filename) => {
   const link = document.createElement('a');
@@ -87,7 +94,7 @@ export const batchDownload = async (songs, getMusicUrlFn, onProgress) => {
       console.log('获取到的数据:', data);
 
       if (data && data.url) {
-        const filename = `${song.name} - ${formatArtist(song.artist)}.mp3`;
+        const filename = `${song.name} - ${formatArtist(song.artist)}.${getAudioExtension(data.url, data.br)}`;
         console.log('开始下载文件:', filename);
         downloadFile(data.url, filename);
         if (onProgress) {
@@ -139,7 +146,7 @@ export const batchDownload = async (songs, getMusicUrlFn, onProgress) => {
           const blob = await response.blob();
           console.log('Blob大小:', blob.size, 'bytes, 类型:', blob.type);
 
-          const filename = `${song.name} - ${formatArtist(song.artist)}.mp3`;
+          const filename = `${song.name} - ${formatArtist(song.artist)}.${getAudioExtension(data.url, data.br)}`;
           console.log('添加到ZIP文件:', filename);
           zip.file(filename, blob);
           successCount++;
