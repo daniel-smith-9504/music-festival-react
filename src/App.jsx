@@ -8,7 +8,7 @@ import InputModal from './components/InputModal';
 import AudioVisualizer from './components/AudioVisualizer';
 import Footer from './components/Footer';
 import { musicApi } from './services/api';
-import { downloadFile, createLyricContent, formatArtist, batchDownload } from './utils/helpers';
+import { downloadFile, createLyricContent, formatArtist, batchDownload, getAudioExtension } from './utils/helpers';
 import { storage } from './utils/storage';
 import { themes, applyTheme } from './utils/theme';
 import './App.css';
@@ -63,7 +63,7 @@ function AppContent() {
       }
     } catch (error) {
       console.error('搜索失败:', error);
-      showNotification('搜索失败,请稍后重试', 'error');
+      showNotification(error.message || '搜索失败,请稍后重试', 'error');
     } finally {
       setLoading(false);
     }
@@ -83,7 +83,7 @@ function AppContent() {
       showNotification(`成功加载 ${songs.length} 首歌曲`, 'success');
     } catch (error) {
       console.error('解析歌单失败:', error);
-      showNotification('解析歌单失败', 'error');
+      showNotification(error.message || '解析歌单失败', 'error');
     } finally {
       setLoading(false);
     }
@@ -118,7 +118,7 @@ function AppContent() {
       showNotification('正在获取下载链接...', 'info');
       const data = await musicApi.getMusicUrl(currentSong.source, currentSong.id, quality);
       if (data && data.url) {
-        const filename = `${currentSong.name} - ${formatArtist(currentSong.artist)}.mp3`;
+        const filename = `${currentSong.name} - ${formatArtist(currentSong.artist)}.${getAudioExtension(data.url, data.br)}`;
         downloadFile(data.url, filename);
         showNotification('开始下载音乐', 'success');
       } else {

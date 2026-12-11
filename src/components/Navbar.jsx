@@ -1,20 +1,14 @@
 import { useState, useEffect } from 'react';
 import './Navbar.css';
 
+// GD音乐台当前开放：netease、joox、bilibili（官方动态调整）
+// 额外免费音源：Audius（独立音乐完整播放）、iTunes（30秒官方试听）
 const musicSources = [
   { value: 'netease', label: '网易云音乐', short: '网易' },
-  { value: 'tencent', label: 'QQ音乐', short: 'QQ' },
-  { value: 'kuwo', label: '酷我音乐', short: '酷我' },
   { value: 'joox', label: 'JOOX', short: 'JOOX' },
-  { value: 'kugou', label: '酷狗音乐', short: '酷狗' },
-  { value: 'migu', label: '咪咕音乐', short: '咪咕' },
-  { value: 'deezer', label: 'Deezer', short: 'Deezer' },
-  { value: 'spotify', label: 'Spotify', short: 'Spotify' },
-  { value: 'apple', label: 'Apple Music', short: 'Apple' },
-  { value: 'ytmusic', label: 'YouTube Music', short: 'YTM' },
-  { value: 'tidal', label: 'TIDAL', short: 'TIDAL' },
-  { value: 'qobuz', label: 'Qobuz', short: 'Qobuz' },
-  { value: 'ximalaya', label: '喜马拉雅', short: '喜马' },
+  { value: 'bilibili', label: '哔哩哔哩', short: 'B站' },
+  { value: 'audius', label: 'Audius 独立音乐', short: 'Audius' },
+  { value: 'itunes', label: 'iTunes 试听', short: 'iTunes' },
 ];
 
 const Navbar = ({ onSearch, onViewChange, currentView, onThemeClick }) => {

@@ -5,7 +5,7 @@
 ## 功能特性
 
 ### 核心功能
-- ✅ **多源音乐搜索** - 支持网易云、QQ音乐、酷狗、酷我等13个音乐平台
+- ✅ **多源音乐搜索** - 支持网易云、JOOX、哔哩哔哩（GD音乐台）以及 Audius、iTunes 试听
 - ✅ **在线播放** - 流畅的音乐播放体验,支持多种音质选择(128K-Hi-Res)
 - ✅ **歌词显示** - 实时滚动歌词,支持点击跳转
 - ✅ **网易云歌单解析** - 输入歌单ID快速导入整个歌单
@@ -32,7 +32,15 @@
 - **状态管理**: Context API + Hooks
 - **样式**: CSS3 (Flexbox + Grid)
 - **图标**: Font Awesome 6
-- **API**: music-api.gdstudio.xyz
+- **API**: [GD音乐台](https://music.gdstudio.xyz)（music-api.gdstudio.xyz）+ Audius + iTunes
+
+## 音源说明
+
+- **GD音乐台**：当前开放 `netease`（网易云）、`joox`、`bilibili` 三个音源，官方会动态调整；接口限制为 10 秒内不超过 5 次、1 分钟内不超过 10 次请求，超限返回 429。
+- **Audius**：独立音乐平台，可完整播放。
+- **iTunes**：调用官方 Search API，仅提供 30 秒试听片段。
+- **音质**：128 / 192 / 320 / 740（16bit 无损）/ 999（24bit 无损），高音质不可用时自动降级到 320K。
+- **接口代理**：GD 接口带 WAF 校验，浏览器无法跨域直接调用；项目统一通过同源 `/gdapi` 转发——开发环境由 Vite 处理，生产环境由 `server/proxy.mjs` + nginx 处理。也可通过 `VITE_GD_API_BASE` 指向自建代理。
 
 ## 项目结构
 
@@ -55,6 +63,9 @@ music-festival-react/
 │   ├── App.css             # 应用样式
 │   ├── main.jsx            # 入口文件
 │   └── index.css           # 全局样式
+├── server/                 # 生产环境接口代理（GD音乐台 WAF 校验）
+│   ├── gdApi.mjs           # 代理请求逻辑
+│   └── proxy.mjs           # nginx 反向代理目标
 ├── index.html              # HTML 模板
 ├── package.json            # 项目配置
 └── vite.config.js          # Vite 配置
