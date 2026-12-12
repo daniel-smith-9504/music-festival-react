@@ -1,12 +1,11 @@
 import { useState, useEffect } from 'react';
 import './Navbar.css';
 
-// GD音乐台当前开放：netease、joox、bilibili（官方动态调整）
+// GD音乐台可用：netease、joox（bilibili 接口不返回播放地址，已移除）
 // 额外免费音源：Audius（独立音乐完整播放）、iTunes（30秒官方试听）
 const musicSources = [
   { value: 'netease', label: '网易云音乐', short: '网易' },
   { value: 'joox', label: 'JOOX', short: 'JOOX' },
-  { value: 'bilibili', label: '哔哩哔哩', short: 'B站' },
   { value: 'audius', label: 'Audius 独立音乐', short: 'Audius' },
   { value: 'itunes', label: 'iTunes 试听', short: 'iTunes' },
 ];
