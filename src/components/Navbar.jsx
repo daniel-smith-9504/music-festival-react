@@ -6,7 +6,6 @@ import './Navbar.css';
 const musicSources = [
   { value: 'netease', label: '网易云音乐', short: '网易' },
   { value: 'joox', label: 'JOOX', short: 'JOOX' },
-  { value: 'bilibili', label: '哔哩哔哩', short: 'B站' },
   { value: 'audius', label: 'Audius 独立音乐', short: 'Audius' },
   { value: 'itunes', label: 'iTunes 试听', short: 'iTunes' },
 ];

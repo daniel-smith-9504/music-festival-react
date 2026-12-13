@@ -49,6 +49,16 @@ function AppContent() {
     setTimeout(() => setNotification(null), 3000);
   };
 
+  // 播放歌曲（失败时给出可见提示）
+  const handlePlay = async (index, songs) => {
+    try {
+      await playSong(index, songs);
+    } catch (error) {
+      console.error('播放失败:', error);
+      showNotification(error.message || '播放失败，请稍后重试', 'error');
+    }
+  };
+
   // 搜索音乐
   const handleSearch = async (keyword, source) => {
     setView('search');
@@ -96,7 +106,7 @@ function AppContent() {
       const songs = await musicApi.getRecommendations();
       setRecommendSongs(songs);
       if (songs.length > 0) {
-        playSong(0, songs);
+        await handlePlay(0, songs);
         showNotification('开始随机推荐播放', 'success');
       }
     } catch (error) {
@@ -235,7 +245,7 @@ function AppContent() {
           ) : searchResults.length > 0 ? (
             <SongList
               songs={searchResults}
-              onPlay={playSong}
+              onPlay={handlePlay}
               title={`搜索结果 (${searchResults.length})`}
               showActions={true}
               onBatchDownload={handleBatchDownload}
@@ -244,7 +254,7 @@ function AppContent() {
           ) : recommendSongs.length > 0 ? (
             <SongList
               songs={recommendSongs}
-              onPlay={playSong}
+              onPlay={handlePlay}
               title="随机推荐"
               showActions={true}
               onBatchDownload={handleBatchDownload}
@@ -292,7 +302,7 @@ function AppContent() {
           ) : playlistSongs.length > 0 ? (
             <SongList
               songs={playlistSongs}
-              onPlay={playSong}
+              onPlay={handlePlay}
               title={`歌单歌曲 (${playlistSongs.length})`}
               showActions={true}
               onBatchDownload={handleBatchDownload}
@@ -311,7 +321,7 @@ function AppContent() {
         <div className="content-section">
           <SongList
             songs={favorites}
-            onPlay={playSong}
+            onPlay={handlePlay}
             title={`我的收藏 (${favorites.length})`}
             emptyMessage="暂无收藏的歌曲"
             showActions={true}
@@ -355,7 +365,7 @@ function AppContent() {
                     className="play-playlist-btn"
                     onClick={() => {
                       if (playlist.songs.length > 0) {
-                        playSong(0, playlist.songs);
+                        handlePlay(0, playlist.songs);
                       }
                     }}
                   >
@@ -382,7 +392,7 @@ function AppContent() {
           {recentPlays.length > 0 ? (
             <SongList
               songs={recentPlays}
-              onPlay={playSong}
+              onPlay={handlePlay}
               showActions={true}
               onBatchDownload={handleBatchDownload}
               onNotify={showNotification}

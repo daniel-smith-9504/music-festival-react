@@ -50,6 +50,12 @@ export const requestGdApi = async (pathWithQuery, attempt = 0) => {
     return requestGdApi(pathWithQuery, attempt + 1);
   }
 
+  // 上游偶发 5xx（含 Cloudflare 521），稍等后重试一次
+  if (response.status >= 500 && attempt < 1) {
+    await new Promise(resolve => setTimeout(resolve, 800));
+    return requestGdApi(pathWithQuery, attempt + 1);
+  }
+
   const contentType = response.headers.get('content-type') || 'application/json; charset=utf-8';
 
   try {
