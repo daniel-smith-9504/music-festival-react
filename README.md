@@ -36,11 +36,16 @@
 
 ## 音源说明
 
-- **GD音乐台**：可用音源为 `netease`（网易云）、`joox`；`bilibili` 搜索可用但接口不返回播放地址，已移除。接口限制为 10 秒内不超过 5 次、1 分钟内不超过 10 次请求，且上游偶尔会返回 400/429/5xx（含 Cloudflare 521），客户端已内置限流与退避重试；上游故障时建议切换到 Audius / iTunes。
+> 以下内容依据 GD音乐台接口文档（https://music-api.gdstudio.xyz/api.php ，文档更新日期 2026-06-26）整理。
+
+- **GD音乐台**：文档标注的稳定音源为 `netease`（网易云）、`joox`、`bilibili`；实测 `bilibili` 搜索可用但 `types=url` 始终返回空地址，已在界面中移除，`kuwo` 同样只能搜索不能播放。当前可用 `netease`、`joox`。
+- **接口**：`types=search|url|pic|lyric|playlist`，参数 `source / id / name / count / pages / br / size`；`br` 取值 128/192/320/740/999，`url` 返回 `url / br / size`，`lyric` 返回 `lyric / tlyric`。
+- **频率限制**：文档标注「5 分钟内不超过 50 次请求」，客户端按 45 次/5 分钟并在 10 秒内最多 4 次进行节流；上游偶发 400/429/5xx（含 Cloudflare 521），已内置退避重试。
 - **Audius**：独立音乐平台，可完整播放。
 - **iTunes**：调用官方 Search API，仅提供 30 秒试听片段。
 - **音质**：128 / 192 / 320 / 740（16bit 无损）/ 999（24bit 无损），高音质不可用时自动降级到 320K。
 - **接口代理**：GD 接口带 WAF 校验，浏览器无法跨域直接调用；项目统一通过同源 `/gdapi` 转发——开发环境由 Vite 处理，生产环境由 `server/proxy.mjs` + nginx 处理。也可通过 `VITE_GD_API_BASE` 指向自建代理。
+- **许可与署名**：GD音乐台以 CC BY-NC 4.0 提供，仅供学习、禁止商用，使用需注明出处「GD音乐台(music.gdstudio.xyz)」。本项目已在页脚保留署名与链接，请勿用于商业用途。
 
 ## 项目结构
 

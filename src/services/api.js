@@ -26,27 +26,30 @@ const setCache = (cache, key, value) => {
   cache.set(key, value);
 };
 
-// GD 官方限制：10 秒内不超过 5 次、1 分钟内不超过 10 次请求
-const GD_WINDOW_MS = 10000;
-const GD_WINDOW_MAX = 4;
+// GD 官方文档（更新于 2026-06-26）：5 分钟内不超过 50 次请求
+// 为防止短时间内突发触发风控，额外限制 10 秒内最多 4 次
+const GD_SHORT_WINDOW_MS = 10000;
+const GD_SHORT_MAX = 4;
+const GD_LONG_WINDOW_MS = 5 * 60 * 1000;
+const GD_LONG_MAX = 45;
 const gdRequestTimes = [];
 
 const waitGdSlot = async () => {
   for (;;) {
     const now = Date.now();
-    while (gdRequestTimes.length && now - gdRequestTimes[0] >= 60000) {
+    while (gdRequestTimes.length && now - gdRequestTimes[0] >= GD_LONG_WINDOW_MS) {
       gdRequestTimes.shift();
     }
-    const inWindow = gdRequestTimes.filter(time => now - time < GD_WINDOW_MS);
+    const recent = gdRequestTimes.filter(time => now - time < GD_SHORT_WINDOW_MS);
 
-    if (inWindow.length < GD_WINDOW_MAX && gdRequestTimes.length < 9) {
+    if (recent.length < GD_SHORT_MAX && gdRequestTimes.length < GD_LONG_MAX) {
       gdRequestTimes.push(now);
       return;
     }
 
-    const wait = inWindow.length >= GD_WINDOW_MAX
-      ? GD_WINDOW_MS - (now - inWindow[0]) + 100
-      : 60000 - (now - gdRequestTimes[0]) + 100;
+    const wait = recent.length >= GD_SHORT_MAX
+      ? GD_SHORT_WINDOW_MS - (now - recent[0]) + 100
+      : GD_LONG_WINDOW_MS - (now - gdRequestTimes[0]) + 100;
     await sleep(Math.max(wait, 120));
   }
 };
